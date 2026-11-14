@@ -7,7 +7,7 @@ on:
       - 'project.yml'
       - '.github/workflows/build-ipa.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -44,3 +44,10 @@ jobs:
             LICENSE
             THIRD_PARTY_NOTICES.md
           if-no-files-found: error
+      - name: Publish direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="vietfiles-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" VietFiles-unsigned.ipa LICENSE THIRD_PARTY_NOTICES.md --target "$GITHUB_SHA" --title "Tệp Việt - bản ${GITHUB_RUN_NUMBER}" --notes 'Ứng dụng quản lý tệp tiếng Việt, không cần key kích hoạt. IPA chưa ký, cần ký trước khi cài. Chưa kiểm thử trên iOS 27.0.1. Mã nguồn và giấy phép GPL được cung cấp trong kho.'
