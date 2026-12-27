@@ -15,3 +15,5 @@ xcodebuild -scheme SamaePreview -destination "platform=iOS Simulator,id=$device"
 ~~~
 
 Các kiểm thử tạo GIF trong bộ nhớ và dùng thông báo vòng đời giả lập. Mô hình Python kiểm tra số học độc lập. Cần máy thật để đo pin và tần số màn hình, đánh giá cảm biến, kiểm tra kéo nghiêng và cỡ chữ lớn. Không suy ra mức điện năng từ các báo cáo này.
+
+Lượt kiểm tra tương thích riêng dùng iOS 26, phiên bản tối thiểu của dự án. Báo cáo Samae-preview-iOS26-reports chỉ áp dụng cho lượt đó.
