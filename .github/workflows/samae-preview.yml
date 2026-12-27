@@ -3,6 +3,9 @@ on:
   push:
     branches: [samae-preview-55b9758]
     paths: ['SamaePreview/**', '.github/workflows/samae-preview.yml']
+concurrency:
+  group: samae-preview-ios27
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -49,6 +52,7 @@ jobs:
           with open(os.environ['GITHUB_ENV'], 'a') as f:
               print('SIMULATOR_ID=' + udid, file=f)
           PY
+          xcrun simctl list runtimes | tee Reports/runtimes.txt
           xcodebuild -scheme SamaePreview -showdestinations 2>&1 | tee Reports/destinations.txt
       - name: Build and run XCTest on iPhone 16 Pro Simulator
         run: |
