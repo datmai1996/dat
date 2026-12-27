@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Samae • vi • 2026-12-27
+"Clear All App Badges" = "Xóa mọi huy hiệu ứng dụng";
+"Clears all Home Screen red notification badges." = "Xóa tất cả huy hiệu thông báo màu đỏ trên màn hình chính.";
+"All badges cleared. Refresh SpringBoard to apply (or force-restart if they don't clear)." = "Đã xóa tất cả huy hiệu. Tải lại SpringBoard để áp dụng. Nếu vẫn thấy huy hiệu, hãy buộc khởi động lại máy.";
+"Could not reach the helper service: " = "Không thể kết nối với dịch vụ hỗ trợ: ";
+"Could not obtain access: " = "Không được cấp quyền truy cập: ";
+"Read/write failed: " = "Lỗi đọc/ghi: ";
+"applicationState.db not found." = "Không tìm thấy cơ sở dữ liệu huy hiệu ứng dụng.";
+"Refresh SpringBoard" = "Tải lại SpringBoard";
+"Reload the home screen to apply system changes" = "Tải lại màn hình chính để áp dụng thay đổi hệ thống";
+"Clear Badges & Respring" = "Xóa huy hiệu và tải lại giao diện";
+"Clears all Home Screen red badges and refreshes SpringBoard." = "Xóa tất cả huy hiệu màu đỏ trên màn hình chính rồi tải lại SpringBoard.";
+"Clears all badges or a single app's badge, then refreshes SpringBoard." = "Xóa tất cả huy hiệu hoặc chỉ huy hiệu của một ứng dụng rồi tải lại SpringBoard.";
+"Leave empty to clear all apps." = "Để trống để xóa huy hiệu của mọi ứng dụng.";
+"Clear badge for ${app} and respring" = "Xóa huy hiệu của ${app} và tải lại giao diện";
+"App" = "Ứng dụng";
