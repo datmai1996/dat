@@ -1,0 +1,34 @@
+name: Nyxian Sileo Lab
+on:
+  push:
+    branches: [nyxian-sileo-lab-27]
+    paths: ['nyxian/**', '.github/workflows/nyxian.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select Xcode and dependencies
+        run: |
+          set -eu
+          xcode=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          if [ -n "$xcode" ]; then sudo xcode-select -s "$xcode/Contents/Developer"; fi
+          xcodebuild -version
+          xcrun -sdk iphoneos metal --version || xcodebuild -downloadComponent MetalToolchain
+          brew install pkgconf cmake libarchive dpkg openssl ninja zstd
+      - name: Build and verify guest ROM and unsigned IPA
+        run: bash nyxian/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nyxian-Sileo-Lab-unsigned
+          path: |
+            nyxian/work.*/Nyxian-Sileo-Lab-unsigned.ipa
+            nyxian/work.*/rom.zip
+            nyxian/work.*/dependencies.txt
+          if-no-files-found: error
+          retention-days: 7
