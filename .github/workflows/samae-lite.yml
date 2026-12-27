@@ -1,0 +1,21 @@
+name: Samae VI Lite IPA
+on:
+  push:
+    branches: [samae-vi-lite]
+    paths: ['SamaeLite/**']
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cd SamaeLite && bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Samae-VI-Lite
+          path: SamaeLite/Samae-VI-Lite.ipa
+          if-no-files-found: error
