@@ -13,8 +13,8 @@ cat > "$app/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>com.datmai.samaevilight</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-<key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>2.0</string>
 <key>CFBundleDevelopmentRegion</key><string>vi</string>
 <key>CFBundleLocalizations</key><array><string>vi</string></array>
 <key>UIDeviceFamily</key><array><integer>1</integer></array>
@@ -46,6 +46,7 @@ for scale in (2,3):
  png=bytes.fromhex('89504e470d0a1a0a')+chunk(b'IHDR',u(n)*2+bytes([8,2,0,0,0]))+chunk(b'IDAT',zlib.compress(data))+chunk(b'IEND',b'')
  open(f'Payload/SamaeLite.app/Icon60@{scale}x.png','wb').write(png)
 PY
+test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = 2
 plutil -lint "$app/Info.plist"
 file "$app/SamaeLite" | grep arm64
 zip -qr Samae-VI-Lite.ipa Payload
