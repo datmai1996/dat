@@ -2,12 +2,12 @@ name: Samae VI Lite IPA
 on:
   push:
     branches: [samae-vi-lite]
-    paths: ['SamaeLite/**']
+    paths: ['SamaeLite/**', '.github/workflows/samae-lite.yml']
 permissions:
   contents: read
 jobs:
   ipa:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
