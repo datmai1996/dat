@@ -239,7 +239,7 @@ struct Studio: View {
                     Text("Màn hình khóa").tag(true)
                 }.pickerStyle(.segmented)
             } footer: { Text("Chỉ ảnh nền được xuất. Đồng hồ và các biểu tượng dùng để xem thử.") }
-            Section("Nền tĩnh") {
+            Section {
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3)) {
                     ForEach(themes.indices,id:\.self) { i in
                         Button {
@@ -262,7 +262,7 @@ struct Studio: View {
                 }
                 if let output { ShareLink(item:output) { Label("Lưu hoặc chia sẻ hình nền",systemImage:"square.and.arrow.up") } }
                 else { Button("Tạo ảnh nền JPG") { render(false) } }
-            } footer: { Text("Lưu ảnh rồi mở Cài đặt của iPhone → Hình nền → Thêm hình nền mới → Ảnh.") }
+            } header: { Text("Nền tĩnh") } footer: { Text("Lưu ảnh rồi mở Cài đặt của iPhone → Hình nền → Thêm hình nền mới → Ảnh.") }
         }
     }
 
@@ -319,11 +319,11 @@ struct Studio: View {
 
     var library: some View {
         Form {
-            Section("Lưu trên máy") {
+            Section {
                 TextField("Tên chủ đề",text:$name)
                 Button("Lưu chủ đề hiện tại") { save() }
                 Button("Nhập bản sao lưu JSON") { importing=true }
-            } footer: { Text("Mỗi bản sao lưu gồm thiết lập xem thử, biểu tượng và ảnh nền cá nhân nếu có. Chỉ chia sẻ khi bạn muốn gửi cả ảnh.") }
+            } header: { Text("Lưu trên máy") } footer: { Text("Mỗi bản sao lưu gồm thiết lập xem thử, biểu tượng và ảnh nền cá nhân nếu có. Chỉ chia sẻ khi bạn muốn gửi cả ảnh.") }
             Section("Chủ đề đã lưu · \(saved.count)") {
                 if saved.isEmpty { Text("Chưa có chủ đề nào.").foregroundStyle(.secondary) }
                 ForEach(saved,id:\.self) { url in
@@ -358,12 +358,12 @@ struct Studio: View {
                     picture=nil; photo=nil; output=nil; d.base=3; selected=0
                 }
             }
-            Section("Dữ liệu") {
+            Section {
                 Button("Xóa ảnh xuất tạm",role:.destructive) { clear=true }
                 Button("Đặt lại bản đang sửa",role:.destructive) {
                     d=Design(); picture=nil; photo=nil; output=nil; icon=nil; screenshot=nil; name=""
                 }
-            } footer: { Text("Không ảnh hưởng tới chủ đề đã lưu hoặc ảnh trong thư viện Ảnh.") }
+            } header: { Text("Dữ liệu") } footer: { Text("Không ảnh hưởng tới chủ đề đã lưu hoặc ảnh trong thư viện Ảnh.") }
             Section("Samae Lite · 2.0") {
                 Text("Bản tiếng Việt độc lập. Không chỉnh tệp hệ thống, thay đổi độ phân giải, sửa thẻ Ví hay can thiệp vào mật mã iPhone.")
             }
