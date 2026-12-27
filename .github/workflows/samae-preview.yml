@@ -29,6 +29,8 @@ jobs:
             echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           fi
           xcodebuild -version | tee Reports/xcode.txt
+          xcrun --sdk iphoneos --show-sdk-version | tee Reports/device-sdk.txt
+          grep -Eq '^27[.]' Reports/device-sdk.txt
           find Sources -name '*.strings' -exec plutil -lint {} + | tee Reports/plist.txt
           python3 validate.py | tee Reports/localization.txt
           python3 model.py | tee Reports/timing.txt
@@ -45,10 +47,15 @@ jobs:
               return json.loads(output('xcrun', 'simctl', 'list', kind, '-j'))[kind]
           sdk = output('xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version')
           runtimes = [r for r in listing('runtimes') if r['isAvailable'] and '.iOS-' in r['identifier'] and r['version'].startswith('27.')]
+          if not runtimes:
+              raise SystemExit('No available iOS 27 runtime: ' + str(listing('runtimes')))
           rt = next((r for r in runtimes if r['version'] == sdk), runtimes[0])
           print(rt['name'], sdk, flush=True)
           model = next(d for d in listing('devicetypes') if d['name'] == 'iPhone 16 Pro')
-          udid = output('xcrun', 'simctl', 'create', 'Preview16Pro', model['identifier'], rt['identifier'])
+          udid = output('xcrun', 'simctl', 'create', model['name'], model['identifier'], rt['identifier'])
+          device = next(d for d in listing('devices')[rt['identifier']] if d['udid'] == udid)
+          assert device['deviceTypeIdentifier'] == model['identifier'] and device['isAvailable'], device
+          print('::notice title=Simulator::' + model['name'] + ' / ' + rt['name'] + ' / SDK ' + sdk)
           with open(os.environ['GITHUB_ENV'], 'a') as f:
               print('SIMULATOR_ID=' + udid, file=f)
           PY
@@ -58,13 +65,24 @@ jobs:
         run: |
           xcodebuild -scheme SamaePreview -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -destination-timeout 120 -derivedDataPath "$RUNNER_TEMP/Simulator" -resultBundlePath "$PWD/Reports/Preview.xcresult" -parallel-testing-enabled NO test 2>&1 | tee Reports/tests.log
           xcrun xcresulttool get test-results summary --path Reports/Preview.xcresult | tee Reports/summary.json
-          python3 -c 'import json; s=json.load(open("Reports/summary.json")); assert s["passedTests"] >= 3 and s["failedTests"] == 0, s'
+      - name: Verify iOS 27 destination and XCTest results
+        run: |
+          python3 - <<'PY'
+          import json, os
+          s = json.load(open('Reports/summary.json'))
+          devices = [entry['device'] for entry in s['devicesAndConfigurations']]
+          assert len(devices) == 1, devices
+          d = devices[0]
+          print('::notice title=XCTest::' + str(d) + ' passed=' + str(s['passedTests']) + ' failed=' + str(s['failedTests']))
+          assert d['osVersion'].startswith('27.') and d['deviceId'] == os.environ['SIMULATOR_ID'], d
+          assert s['passedTests'] >= 3 and s['failedTests'] == s['skippedTests'] == 0, s
+          PY
       - name: Summarize simulator diagnostics
         if: failure()
         run: |
           python3 - <<'PY'
           import pathlib, re
-          for name in ['simulator.txt', 'tests.log', 'build.log']:
+          for name in ['xcode.txt', 'simulator.txt', 'tests.log', 'summary.json', 'build.log']:
               path = pathlib.Path('Reports') / name
               if not path.exists():
                   continue
