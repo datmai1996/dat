@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 22
     env:
       HUASIDELOAD_BUNDLE_ID: com.huasideload.vi
