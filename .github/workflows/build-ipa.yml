@@ -1,53 +1,73 @@
-name: Build iPhone IPA
+name: HuaSideload VI - unsigned iPhone IPA
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'App/**'
-      - 'project.yml'
-      - '.github/workflows/build-ipa.yml'
+    branches: [huasideload-vi-154-20261228]
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 30
+    runs-on: macos-15
+    timeout-minutes: 22
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HUASIDELOAD_BUNDLE_ID: com.huasideload.vi
     steps:
       - uses: actions/checkout@v4
-      - name: Include original license notices
-        run: |
-          set -euo pipefail
-          curl -fL --retry 3 https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/LICENSE -o LICENSE
-          curl -fL --retry 3 https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/THIRD_PARTY_NOTICES.md -o THIRD_PARTY_NOTICES.md
-      - name: Install project generator
-        run: brew install xcodegen
-      - name: Generate Xcode project
-        run: xcodegen generate
-      - name: Build iPhone application
-        run: |
-          set -euo pipefail
-          xcodebuild -project VietFiles.xcodeproj -scheme VietFiles -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: Package unsigned IPA
-        run: |
-          set -euo pipefail
-          mkdir -p package/Payload
-          cp -R build/Build/Products/Release-iphoneos/VietFiles.app package/Payload/
-          cp LICENSE THIRD_PARTY_NOTICES.md package/
-          cd package
-          zip -r ../VietFiles-unsigned.ipa Payload
-      - name: Save IPA and notices
-        uses: actions/upload-artifact@v4
         with:
-          name: VietFiles-unsigned
-          path: |
-            VietFiles-unsigned.ipa
-            LICENSE
-            THIRD_PARTY_NOTICES.md
-          if-no-files-found: error
-      - name: Publish direct download
-        env:
-          GH_TOKEN: ${{ github.token }}
+          persist-credentials: false
+      - name: Fetch HuaSideload v1.5.4 from the original author
+        uses: actions/checkout@v4
+        with:
+          repository: burak4arslan/huawei-watch-sideload-ios
+          ref: 651619d0da3bbbecad23f5912e3e05f76793737d
+          path: src
+          persist-credentials: false
+      - name: Apply Vietnamese and validate all format placeholders
         run: |
           set -euo pipefail
-          tag="vietfiles-build-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" VietFiles-unsigned.ipa LICENSE THIRD_PARTY_NOTICES.md --target "$GITHUB_SHA" --title "Tệp Việt - bản ${GITHUB_RUN_NUMBER}" --notes 'Ứng dụng quản lý tệp tiếng Việt, không cần key kích hoạt. IPA chưa ký, cần ký trước khi cài. Chưa kiểm thử trên iOS 27.0.1. Mã nguồn và giấy phép GPL được cung cấp trong kho.'
+          python3 HuaSideload-VI/localize.py src
+          python3 src/tools/check-translations.py
+      - name: Select Xcode and run Swift tests
+        working-directory: src
+        run: |
+          set -euo pipefail
+          XC=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | grep -viE 'beta|rc[0-9]' | sort -V | tail -1 || true)
+          if [ -n "$XC" ]; then
+            export DEVELOPER_DIR="$XC/Contents/Developer"
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -version
+          swift test 2>&1 | tee "$RUNNER_TEMP/huatest.log"
+      - name: Build unsigned iPhone app with Xcode
+        working-directory: src
+        run: |
+          set -euo pipefail
+          command -v xcodegen || brew install xcodegen
+          bash generate.sh
+          xcodebuild -project HuaSideload.xcodeproj -target HuaSideload -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
+            > "$RUNNER_TEMP/huabuild.log" 2>&1 || { tail -100 "$RUNNER_TEMP/huabuild.log"; exit 1; }
+          tail -6 "$RUNNER_TEMP/huabuild.log"
+      - name: Verify iPhone binary and package IPA for signing
+        run: |
+          set -euo pipefail
+          mkdir -p output/Payload
+          cp -R src/build/Release-iphoneos/HuaSideload.app output/Payload/
+          APP=output/Payload/HuaSideload.app
+          cp src/LICENSE "$APP/LICENSE-AGPL.txt"
+          cp src/VI-NOTICE.txt "$APP/"
+          plutil -lint "$APP/Info.plist"
+          test "$(plutil -extract CFBundleDisplayName raw "$APP/Info.plist")" = 'HuaSideload VI'
+          test "$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")" = "$HUASIDELOAD_BUNDLE_ID"
+          test -x "$APP/HuaSideload"
+          xcrun lipo -verify_arch arm64 "$APP/HuaSideload"
+          cd output
+          zip -qyr HuaSideload-VI-1.5.4-unsigned.ipa Payload
+          unzip -tq HuaSideload-VI-1.5.4-unsigned.ipa
+          shasum -a 256 *.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HuaSideload-VI-1.5.4
+          path: output/*.ipa
+          retention-days: 7
+          if-no-files-found: error
