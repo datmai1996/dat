@@ -6,10 +6,9 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 22
     env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
       HUASIDELOAD_BUNDLE_ID: com.huasideload.vi
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +41,10 @@ jobs:
         working-directory: src
         run: |
           set -euo pipefail
-          command -v xcodegen || brew install xcodegen
+          curl --retry 3 -fsSL "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip" -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/xcodegen/bin:$PATH"
           bash generate.sh
           xcodebuild -project HuaSideload.xcodeproj -target HuaSideload -configuration Release -sdk iphoneos \
             SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
