@@ -1,0 +1,34 @@
+name: SamaePreviewPhone
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: vi
+targets:
+  SamaePreviewPhone:
+    type: application
+    platform: iOS
+    sources:
+      - path: PreviewPhone/Main.swift
+      - path: PreviewPhone/Assets.xcassets
+      - path: PreviewPhone/sample.gif
+        buildPhase: resources
+      - path: SamaePreview/Sources/App/AnimatedImageView.swift
+      - path: SamaePreview/Sources/SamaeStudio/Helpers/MotionTiltManager.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hitori.samae.preview
+        PRODUCT_NAME: SamaePreviewPhone
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Samae Preview
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CADisableMinimumFrameDurationOnPhone: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+schemes:
+  SamaePreviewPhone:
+    build:
+      targets:
+        SamaePreviewPhone: all
