@@ -62,12 +62,21 @@ jobs:
           test "$(plutil -extract CFBundleDisplayName raw "$APP/Info.plist")" = 'HuaSideload VI'
           test "$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")" = "$HUASIDELOAD_BUNDLE_ID"
           test -x "$APP/HuaSideload"
-          xcrun lipo -verify_arch arm64 "$APP/HuaSideload"
+          file "$APP/HuaSideload"
           cd output
           zip -qyr HuaSideload-VI-1.5.4-unsigned.ipa Payload
           unzip -tq HuaSideload-VI-1.5.4-unsigned.ipa
           shasum -a 256 *.ipa
+          python3 - <<'PYTHON'
+          import struct, pathlib
+          data = pathlib.Path('Payload/HuaSideload.app/HuaSideload').read_bytes()
+          magic, cpu, subtype, kind = struct.unpack_from('<IIII', data)
+          assert (magic, cpu, kind) == (0xfeedfacf, 0x0100000c, 2)
+          assert 'Cài từ Tệp (.hwt)…'.encode() in data
+          print('arm64 Mach-O with Vietnamese UI verified')
+          PYTHON
       - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('output/*.ipa') != ''
         with:
           name: HuaSideload-VI-1.5.4
           path: output/*.ipa
